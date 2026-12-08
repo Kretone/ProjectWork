@@ -1,0 +1,90 @@
+﻿@page "{id:int}"
+@model PizzeriaRazor.Pages.Sala.DettaglioOrdineModel
+@{
+    ViewData["Title"] = "Ordine";
+}
+
+<div class="col-12 col-md-8 mx-auto">
+
+    @if (TempData["Errore"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Errore"]</div>
+    }
+
+    @* Intestazione *@
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 mb-0">Tavolo @Model.Ordine.NumeroTavolo</h1>
+            <div class="text-muted">Ordine #@Model.Ordine.IdOrdini</div>
+        </div>
+        <partial name="_BadgeStato" model="Model.Ordine.Stato" />
+    </div>
+
+    @* Riepilogo *@
+    <h2 class="h5">Riepilogo ordine</h2>
+    @if (Model.Righe.Count == 0)
+    {
+        <p class="text-muted">Nessuna pizza nell'ordine.</p>
+    }
+    else
+    {
+        <ul class="list-group mb-3">
+            @foreach (var r in Model.Righe)
+            {
+                <li class="list-group-item">
+                    <partial name="_PizzaRiga" model="r" />
+                    <form method="post" asp-page-handler="Elimina" asp-route-id="@Model.Ordine.IdOrdini" class="mt-1">
+                        @* Campo nascosto: manda a OnPostElimina quale pizza eliminare *@
+                        <input type="hidden" name="idRiga" value="@r.IdRigheOrdini" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Elimina</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    @* Totale *@
+    <p class="fs-4 text-end">Totale: <strong>@Model.Totale.ToString("0.00") €</strong></p>
+
+    @if (Model.Ordine.Stato == "APERTO")
+    {
+        <form method="post" asp-page-handler="Invia" asp-route-id="@Model.Ordine.IdOrdini" class="mb-4">
+            <button type="submit" class="btn btn-warning w-100">Invia in cucina</button>
+        </form>
+    }
+    @if (Model.Ordine.Stato == "PRONTO")
+    {
+        <form method="post" asp-page-handler="Paga" asp-route-id="@Model.Ordine.IdOrdini" class="mb-4">
+            <button type="submit" class="btn btn-success w-100">Paga @Model.Totale.ToString("0.00") €</button>
+        </form>
+    }
+
+    @* Listino *@
+    <h2 class="h5">Listino</h2>
+    @* Ricerca con GET: il testo finisce nell'indirizzo (?Cerca=mar) e lo legge OnGet *@
+    <form method="get" class="d-flex gap-2 mb-2">
+        <input asp-for="Cerca" class="form-control" placeholder="Cerca pizza..." />
+        <button type="submit" class="btn btn-outline-primary">Cerca</button>
+    </form>
+    @if (Model.Listino.Count == 0)
+    {
+        <p class="text-muted">Nessuna pizza trovata.</p>
+    }
+    else
+    {
+        <div class="list-group mb-4">
+            @foreach (var p in Model.Listino)
+            {
+                <a class="list-group-item list-group-item-action d-flex justify-content-between"
+                   asp-page="/Sala/Pizza"
+                   asp-route-idOrdine="@Model.Ordine.IdOrdini"
+                   asp-route-idPizza="@p.IdPizze">
+                    <span>@p.Nome</span>
+                    <span>@p.PrezzoBase.ToString("0.00") €</span>
+                </a>
+            }
+        </div>
+    }
+
+    <a class="btn btn-outline-secondary" asp-page="/Sala/Index">Torna alla sala</a>
+</div>

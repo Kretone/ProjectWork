@@ -1,0 +1,43 @@
+﻿@page
+@model PizzeriaRazor.Pages.Sala.IndexModel
+@{
+    ViewData["Title"] = "Sala";
+}
+@section Head {
+    <meta http-equiv="refresh" content="5" />
+}
+
+<h1 class="mb-3">Tavoli</h1>
+
+@if (TempData["Errore"] != null)
+{
+    <div class="alert alert-danger">@TempData["Errore"]</div>
+}
+
+<div class="row row-cols-2 row-cols-md-4 g-3">
+    @foreach (var t in Model.Tavoli)
+    {
+        <div class="col">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Tavolo @t.NumeroTavolo</h5>
+                    <p class="card-text">@t.PostiMax posti</p>
+                    <p class="card-text">@t.Stato</p>
+                    @* Tavolo libero: pulsante per aprirlo (POST). Tavolo occupato: stato dell'ordine e link al dettaglio (GET) *@
+                    @if (t.Stato == "LIBERO")
+                    {
+                        <form method="post" asp-page-handler="Apri" asp-route-id="@t.IdTavoli">
+                            <button type="submit" class="btn btn-success">Apri Tavolo</button>
+                        </form>
+                    }
+                    else
+                    {
+                        @* Badge colorato con lo stato dell'ordine (APERTO, IN_CUCINA, PRONTO) *@
+                        <p class="card-text"><partial name="_BadgeStato" model="t.StatoOrdine" /></p>
+                        <a class="btn btn-warning" asp-page="/Sala/DettaglioOrdine" asp-route-id="@t.IdOrdineAttivo">Dettagli Ordine</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

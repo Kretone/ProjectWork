@@ -1,0 +1,17 @@
+﻿@model PizzeriaRazor.Models.RigaOrdine
+@* Una pizza con le sue modifiche. Usata in DettaglioOrdine, Cucina e Storico *@
+
+<div class="d-flex justify-content-between">
+    <span class="fw-bold">@Model.NomePizza</span>
+    <span>@Model.PrezzoApplicato.ToString("0.00") €</span>
+</div>
+@foreach (var m in Model.Modifiche)
+{
+    <div class="small d-flex justify-content-between">
+        <span>@(m.Tipo == "AGGIUNTA" ? "+" : "−") @m.NomeIngrediente</span>
+        @if (m.SovrapprezzoApplicato > 0)
+        {
+            <span>+@m.SovrapprezzoApplicato.ToString("0.00") €</span>
+        }
+    </div>
+}

@@ -1,0 +1,16 @@
+﻿@model string
+@* Riceve solo lo stato (una stringa) e lo mostra con il colore giusto *@
+
+@{
+    @* A ogni stato un colore di Bootstrap; _ vale per qualsiasi altro valore *@
+    var colore = Model switch
+    {
+        "APERTO" => "bg-primary",
+        "IN_CUCINA" => "bg-warning text-dark",
+        "PRONTO" => "bg-success",
+        "PAGATO" => "bg-dark text-white",
+        _ => "bg-secondary"
+    };
+}
+
+<span class="badge @colore">@Model</span>
