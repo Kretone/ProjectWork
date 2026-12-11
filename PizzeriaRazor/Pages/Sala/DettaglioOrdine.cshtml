@@ -33,11 +33,14 @@
             {
                 <li class="list-group-item">
                     <partial name="_PizzaRiga" model="r" />
+                    @if (Model.Ordine.Stato == "APERTO")
+                    {
                     <form method="post" asp-page-handler="Elimina" asp-route-id="@Model.Ordine.IdOrdini" class="mt-1">
                         @* Campo nascosto: manda a OnPostElimina quale pizza eliminare *@
                         <input type="hidden" name="idRiga" value="@r.IdRigheOrdini" />
                         <button type="submit" class="btn btn-sm btn-outline-danger">Elimina</button>
-                    </form>
+                        </form>                    
+                    }
                 </li>
             }
         </ul>
